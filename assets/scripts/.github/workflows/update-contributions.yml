@@ -1,0 +1,38 @@
+name: Update 2027 contribution board
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 15 * * *'
+  push:
+    paths:
+      - '.github/workflows/update-contributions.yml'
+      - 'scripts/update_contributions.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: contribution-board-2027
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    if: github.ref_name == github.event.repository.default_branch
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update activity board
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/update_contributions.py
+      - name: Commit board
+        run: |
+          git add assets/contributions-2027.svg
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update 2027 contribution board"
+          git push
